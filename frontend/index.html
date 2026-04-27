@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Metas Pessoais</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo">🌱 <span>Metas</span></div>
+
+    <span class="nav-section">Geral</span>
+    <button class="nav-item active" onclick="goTo('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </button>
+    <button class="nav-item" onclick="goTo('metas')">
+      <span class="nav-icon">🎯</span> Minhas Metas
+    </button>
+    <button class="nav-item" onclick="goTo('calendario')">
+      <span class="nav-icon">📅</span> Calendário
+    </button>
+
+  
+
+
+    <span class="nav-section">Perfil</span>
+    <button class="nav-item" onclick="goTo('conquistas')">
+      <span class="nav-icon">🏆</span> Conquistas
+    </button>
+    <button class="nav-item" onclick="goTo('perfil')">
+      <span class="nav-icon">👤</span> Perfil
+    </button>
+
+    <div class="sidebar-footer">
+      <button class="theme-btn" onclick="toggleTheme()">
+        <span id="theme-icon">🌙</span>
+        <span id="theme-label">Modo escuro</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Olá, <span id="header-nome">Você</span> 👋</h1>
+          <p class="page-sub" id="header-sub">Vamos conquistar seus objetivos hoje!</p>
+        </div>
+        <button class="btn btn-primary" onclick="abrirModal()">+ Nova Meta</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-icon">🎯</div>
+          <div class="kpi-label">Total de Metas</div>
+          <div class="kpi-value" id="kpi-total">0</div>
+          <div class="kpi-sub">ativas</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-icon">✅</div>
+          <div class="kpi-label">Concluídas</div>
+          <div class="kpi-value" id="kpi-concluidas">0</div>
+          <div class="kpi-sub">este mês</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-icon">🔥</div>
+          <div class="kpi-label">Streak</div>
+          <div class="kpi-value" id="kpi-streak">0</div>
+          <div class="kpi-sub">dias seguidos</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-icon">⭐</div>
+          <div class="kpi-label">XP Total</div>
+          <div class="kpi-value" id="kpi-xp">0</div>
+          <div class="kpi-sub">pontos</div>
+        </div>
+      </div>
+
+      <!-- Metas em destaque -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;">
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:600;margin-bottom:14px;">🚀 Prioridade Alta</h3>
+          <div id="dash-alta"><p style="font-size:13px;color:var(--text3);">Nenhuma meta de alta prioridade</p></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:600;margin-bottom:14px;">⏰ Vencendo em breve</h3>
+          <div id="dash-prazo"><p style="font-size:13px;color:var(--text3);">Nenhuma meta com prazo próximo</p></div>
+        </div>
+      </div>
+
+      <!-- Progresso geral -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <h3 style="font-size:15px;font-weight:600;">Progresso Geral por Categoria</h3>
+        </div>
+        <div id="dash-categorias"><p style="font-size:13px;color:var(--text3);">Adicione metas para ver o progresso por categoria.</p></div>
+      </div>
+    </div>
+
+    <!-- METAS -->
+    <div class="screen" id="screen-metas">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Minhas Metas</h1>
+          <p class="page-sub">Organize, acompanhe e conquiste seus objetivos</p>
+        </div>
+        <button class="btn btn-primary" onclick="abrirModal()">+ Nova Meta</button>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="setFiltro('todas', this)">Todas</button>
+        <button class="filter-btn" onclick="setFiltro('em-andamento', this)">Em andamento</button>
+        <button class="filter-btn" onclick="setFiltro('concluida', this)">Concluídas</button>
+        <button class="filter-btn" onclick="setFiltro('alta', this)">🔴 Alta prioridade</button>
+        <button class="filter-btn" onclick="setFiltro('tech', this)">💻 Tecnologia</button>
+        <button class="filter-btn" onclick="setFiltro('financas', this)">💰 Finanças</button>
+        <button class="filter-btn" onclick="setFiltro('saude', this)">❤️ Saúde</button>
+        <button class="filter-btn" onclick="setFiltro('educacao', this)">📚 Educação</button>
+      </div>
+
+      <div class="metas-grid" id="metas-container">
+        <div class="empty" id="empty-metas">
+          <span class="empty-icon">🎯</span>
+          <div class="empty-title">Nenhuma meta ainda</div>
+          <p>Clique em "+ Nova Meta" para começar sua jornada!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDÁRIO -->
+    <div class="screen" id="screen-calendario">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Calendário</h1>
+          <p class="page-sub">Visualize seus prazos e progresso</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="mesAnterior()">← Anterior</button>
+          <button class="btn btn-secondary btn-sm" onclick="proximoMes()">Próximo →</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" onclick="setViewCal('mensal',this)">Mensal</div>
+        <div class="tab" onclick="setViewCal('semanal',this)">Semanal</div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <h3 id="cal-titulo" style="font-size:16px;font-weight:600;margin-bottom:16px;"></h3>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;" id="cal-header"></div>
+        <div id="cal-grid"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:15px;font-weight:600;margin-bottom:14px;">📋 Metas do mês</h3>
+        <div id="cal-lista"></div>
+      </div>
+    </div>
+
+    <!-- CONQUISTAS -->
+    <div class="screen" id="screen-conquistas">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Conquistas 🏆</h1>
+          <p class="page-sub">Desbloqueie medalhas completando metas</p>
+        </div>
+      </div>
+      <div class="badges-grid" id="badges-container"></div>
+    </div>
+
+    <!-- PERFIL -->
+    <div class="screen" id="screen-perfil">
+      <div class="page-header">
+        <h1 class="page-title">Perfil</h1>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div class="card">
+          <div class="perfil-avatar" id="perfil-avatar">👤</div>
+          <h2 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;" id="perfil-nome-exib">Usuário</h2>
+          <p style="color:var(--text2);font-size:14px;margin-bottom:16px;" id="perfil-bio-exib">—</p>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--text2);margin-bottom:6px;">
+            <span>Nível <span id="perfil-nivel">1</span></span>
+            <span><span id="perfil-xp-atual">0</span> / <span id="perfil-xp-next">100</span> XP</span>
+          </div>
+          <div class="xp-bar"><div class="xp-fill" id="perfil-xp-bar" style="width:0%"></div></div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px;text-align:center;">
+            <div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;" id="perfil-total">0</div><div style="font-size:11px;color:var(--text3);">Metas</div></div>
+            <div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;" id="perfil-conc">0</div><div style="font-size:11px;color:var(--text3);">Concluídas</div></div>
+            <div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;" id="perfil-streak2">0</div><div style="font-size:11px;color:var(--text3);">Streak</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:600;margin-bottom:16px;">✏️ Editar Perfil</h3>
+          <div class="form-group">
+            <label class="form-label">Nome</label>
+            <input class="form-control" id="perf-nome" placeholder="Seu nome"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bio</label>
+            <input class="form-control" id="perf-bio" placeholder="Uma frase motivacional..."/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Avatar (emoji)</label>
+            <input class="form-control" id="perf-avatar" placeholder="ex: 🚀" maxlength="2"/>
+          </div>
+          <button class="btn btn-primary" onclick="salvarPerfil()" style="width:100%;justify-content:center;">Salvar Perfil</button>
+
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+            <h4 style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--text2);">Atividade recente (30 dias)</h4>
+            <div class="streak-bar" id="streak-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL NOVA/EDITAR META -->
+<div class="modal-overlay" id="modal-overlay" onclick="fecharModalOverlay(event)">
+  <div class="modal">
+    <h2 class="modal-title" id="modal-title">Nova Meta</h2>
+
+    <div class="form-group">
+      <label class="form-label">Título da Meta *</label>
+      <input class="form-control" id="meta-titulo" placeholder="Ex: Aprender Python, Ler 12 livros..."/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descrição</label>
+      <textarea class="form-control" id="meta-desc" rows="2" placeholder="Descreva sua meta em detalhes..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Categoria</label>
+        <select class="form-control" id="meta-cat">
+          <option value="tech">💻 Tecnologia</option>
+          <option value="saude">❤️ Saúde</option>
+          <option value="financas">💰 Finanças</option>
+          <option value="educacao">📚 Educação</option>
+          <option value="habitos">🌟 Hábitos</option>
+          <option value="pessoal">🌱 Pessoal</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Prioridade</label>
+        <select class="form-control" id="meta-prio">
+          <option value="alta">🔴 Alta</option>
+          <option value="media" selected>🟡 Média</option>
+          <option value="baixa">🔵 Baixa</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Prazo</label>
+        <input class="form-control" type="date" id="meta-prazo"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo de acompanhamento</label>
+        <select class="form-control" id="meta-tipo" onchange="toggleTipoMeta()">
+          <option value="progresso">Barra de progresso</option>
+          <option value="checklist">Checklist</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="grupo-progresso">
+      <div class="form-group">
+        <label class="form-label">Progresso atual (%)</label>
+        <input class="form-control" type="number" id="meta-prog" min="0" max="100" value="0" placeholder="0"/>
+      </div>
+    </div>
+
+    <div id="grupo-checklist" style="display:none;">
+      <div class="form-group">
+        <label class="form-label">Itens do checklist (um por linha)</label>
+        <textarea class="form-control" id="meta-check-itens" rows="3" placeholder="Estudar conceitos básicos&#10;Fazer um projeto prático&#10;Obter certificado"></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarMeta()">Salvar Meta</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">Meta salva!</span>
+</div>
+
+</body>
+</html>
+<script src="script.js"></script>
