@@ -32,7 +32,8 @@ const conquistas = [
 async function salvar(meta) {
   try {
     console.log("ENVIANDO PRO BACKEND:", meta);
-    const res = await fetch('http://localhost:3000/metas', {
+
+    const res = await fetch("https://dashboard-metas-skhe.onrender.com/metas", {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(meta)
