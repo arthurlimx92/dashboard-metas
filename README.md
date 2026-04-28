@@ -24,7 +24,7 @@ A aplicação permite:
 ### Frontend
 
 * HTML5
-* CSS3
+* Tailwind
 * JavaScript (Vanilla)
 
 ### Backend
