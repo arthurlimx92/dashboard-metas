@@ -46,22 +46,57 @@ function salvarLocal() {
   localStorage.setItem('perfil_v3', JSON.stringify(perfil));
 }
 
+// ─── Sidebar mobile ──────────────────────────────────────────────────────────
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebar-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
 // ─── Navigation ──────────────────────────────────────────────────────────────
+const screenTitles = {
+  dashboard:  'Dashboard',
+  metas:      'Minhas Metas',
+  calendario: 'Calendário',
+  conquistas: 'Conquistas',
+  perfil:     'Perfil',
+};
+
 function goTo(screen) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + screen).classList.add('active');
+
+  // Sidebar nav
   document.querySelectorAll('.nav-item').forEach(n => {
     n.classList.remove('active');
     const txt = n.textContent.toLowerCase();
     const matches = {
-      dashboard:    txt.includes('dashboard'),
-      metas:        txt.includes('metas'),
-      calendario:   txt.includes('calend'),
-      conquistas:   txt.includes('conquis'),
-      perfil:       txt.includes('perfil'),
+      dashboard:   txt.includes('dashboard'),
+      metas:       txt.includes('metas'),
+      calendario:  txt.includes('calend'),
+      conquistas:  txt.includes('conquis'),
+      perfil:      txt.includes('perfil'),
     };
     if (matches[screen]) n.classList.add('active');
   });
+
+  // Bottom nav (mobile)
+  document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+  const bnav = document.getElementById('bnav-' + screen);
+  if (bnav) bnav.classList.add('active');
+
+  // Mobile top bar title
+  const titleEl = document.getElementById('mobile-title');
+  if (titleEl) titleEl.textContent = screenTitles[screen] || '';
+
+  // Scroll to top
+  const main = document.querySelector('main');
+  if (main) main.scrollTop = 0;
 
   const renders = { dashboard: renderDashboard, metas: renderMetas, calendario: renderCalendario, conquistas: renderConquistas, perfil: renderPerfil };
   if (renders[screen]) renders[screen]();
@@ -311,6 +346,8 @@ function renderDashboard() {
   document.getElementById('kpi-streak').textContent = perfil.streak || 0;
   document.getElementById('kpi-xp').textContent = perfil.xp || 0;
   document.getElementById('header-nome').textContent = perfil.nome || 'Você';
+  const mob = document.getElementById('header-nome-mob');
+  if (mob) mob.textContent = perfil.nome || 'Você';
 
   // Alta prioridade
   const altas = metas.filter(m => m.prio === 'alta' && m.status !== 'concluida').slice(0, 3);
