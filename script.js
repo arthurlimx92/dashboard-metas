@@ -1,90 +1,105 @@
-let metas = JSON.parse(localStorage.getItem('metas_v2') || '[]');
-let perfil = JSON.parse(localStorage.getItem('perfil_v2') || '{"nome":"Você","bio":"","avatar":"👤","xp":0,"streak":0,"ultimoAcesso":""}');
+// ─── State ───────────────────────────────────────────────────────────────────
+let metas = JSON.parse(localStorage.getItem('metas_v3') || '[]');
+let perfil = JSON.parse(localStorage.getItem('perfil_v3') || '{"nome":"Você","bio":"","foto":"","xp":0,"streak":0,"ultimoAcesso":""}');
 let editandoId = null;
 let filtroAtual = 'todas';
 let calData = new Date();
 let calView = 'mensal';
 
+// ─── Constants ───────────────────────────────────────────────────────────────
 const cats = {
-  tech: { label: '💻 Tecnologia', cls: 'cat-tech' },
-  saude: { label: '❤️ Saúde', cls: 'cat-saude' },
-  financas: { label: '💰 Finanças', cls: 'cat-financas' },
-  educacao: { label: '📚 Educação', cls: 'cat-educacao' },
-  habitos: { label: '🌟 Hábitos', cls: 'cat-habitos' },
-  pessoal: { label: '🌱 Pessoal', cls: 'cat-pessoal' }
+  tech:     { label: 'Tecnologia', cls: 'cat-tech' },
+  saude:    { label: 'Saúde',      cls: 'cat-saude' },
+  financas: { label: 'Finanças',   cls: 'cat-financas' },
+  educacao: { label: 'Educação',   cls: 'cat-educacao' },
+  habitos:  { label: 'Hábitos',    cls: 'cat-habitos' },
+  pessoal:  { label: 'Pessoal',    cls: 'cat-pessoal' },
+};
+
+const catIcons = {
+  tech:     `<svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+  saude:    `<svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>`,
+  financas: `<svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>`,
+  educacao: `<svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>`,
+  habitos:  `<svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
+  pessoal:  `<svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>`,
 };
 
 const conquistas = [
-  { id: 'primeira', emoji: '🌱', nome: 'Primeiro Passo', desc: 'Criou sua primeira meta', cond: () => metas.length >= 1 },
-  { id: 'cinco', emoji: '🎯', nome: 'Focado', desc: 'Criou 5 metas', cond: () => metas.length >= 5 },
-  { id: 'conclusao1', emoji: '✅', nome: 'Realizador', desc: 'Concluiu 1 meta', cond: () => metas.filter(m => m.status === 'concluida').length >= 1 },
-  { id: 'conclusao5', emoji: '🏅', nome: 'Campeão', desc: 'Concluiu 5 metas', cond: () => metas.filter(m => m.status === 'concluida').length >= 5 },
-  { id: 'streak7', emoji: '🔥', nome: 'Em Chamas', desc: '7 dias de streak', cond: () => (perfil.streak || 0) >= 7 },
-  { id: 'streak30', emoji: '⚡', nome: 'Imparável', desc: '30 dias de streak', cond: () => (perfil.streak || 0) >= 30 },
-  { id: 'diverso', emoji: '🌈', nome: 'Diversificado', desc: 'Metas em 3 categorias', cond: () => new Set(metas.map(m => m.cat)).size >= 3 },
-  { id: 'xp100', emoji: '⭐', nome: 'XP 100', desc: 'Alcançou 100 XP', cond: () => (perfil.xp || 0) >= 100 },
-  { id: 'alta3', emoji: '🚀', nome: 'Ambicioso', desc: '3 metas de alta prioridade', cond: () => metas.filter(m => m.prio === 'alta').length >= 3 },
-  { id: 'tech', emoji: '💻', nome: 'Dev', desc: 'Meta de tecnologia concluída', cond: () => metas.some(m => m.cat === 'tech' && m.status === 'concluida') },
-  { id: 'financas', emoji: '💰', nome: 'Investidor', desc: 'Meta financeira concluída', cond: () => metas.some(m => m.cat === 'financas' && m.status === 'concluida') },
-  { id: 'saude', emoji: '💪', nome: 'Saudável', desc: 'Meta de saúde concluída', cond: () => metas.some(m => m.cat === 'saude' && m.status === 'concluida') },
+  { id: 'primeira',   emoji: '🌱', nome: 'Primeiro Passo',  desc: 'Criou sua primeira meta',           cond: () => metas.length >= 1 },
+  { id: 'cinco',      emoji: '🎯', nome: 'Focado',          desc: 'Criou 5 metas',                     cond: () => metas.length >= 5 },
+  { id: 'conclusao1', emoji: '✅', nome: 'Realizador',      desc: 'Concluiu 1 meta',                   cond: () => metas.filter(m => m.status === 'concluida').length >= 1 },
+  { id: 'conclusao5', emoji: '🏅', nome: 'Campeão',         desc: 'Concluiu 5 metas',                  cond: () => metas.filter(m => m.status === 'concluida').length >= 5 },
+  { id: 'streak7',    emoji: '🔥', nome: 'Em Chamas',       desc: '7 dias de streak',                  cond: () => (perfil.streak || 0) >= 7 },
+  { id: 'streak30',   emoji: '⚡', nome: 'Imparável',       desc: '30 dias de streak',                 cond: () => (perfil.streak || 0) >= 30 },
+  { id: 'diverso',    emoji: '🌈', nome: 'Diversificado',   desc: 'Metas em 3 categorias diferentes',  cond: () => new Set(metas.map(m => m.cat)).size >= 3 },
+  { id: 'xp100',      emoji: '⭐', nome: 'XP 100',          desc: 'Alcançou 100 XP',                   cond: () => (perfil.xp || 0) >= 100 },
+  { id: 'alta3',      emoji: '🚀', nome: 'Ambicioso',       desc: '3 metas de alta prioridade',        cond: () => metas.filter(m => m.prio === 'alta').length >= 3 },
+  { id: 'tech',       emoji: '💻', nome: 'Dev',             desc: 'Meta de tecnologia concluída',      cond: () => metas.some(m => m.cat === 'tech' && m.status === 'concluida') },
+  { id: 'financas',   emoji: '💰', nome: 'Investidor',      desc: 'Meta financeira concluída',         cond: () => metas.some(m => m.cat === 'financas' && m.status === 'concluida') },
+  { id: 'saude',      emoji: '💪', nome: 'Saudável',        desc: 'Meta de saúde concluída',           cond: () => metas.some(m => m.cat === 'saude' && m.status === 'concluida') },
 ];
 
-async function salvar(meta) {
-  try {
-    console.log("ENVIANDO PRO BACKEND:", meta);
-
-    const res = await fetch("https://dashboard-metas-skhe.onrender.com/metas", {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(meta)
-    });
-
-    const data = await res.json();
-    console.log('Salvo:', data);
-
-  } catch (erro) {
-    console.error('Erro ao salvar:', erro);
-  }
+// ─── Persistence ─────────────────────────────────────────────────────────────
+function salvarLocal() {
+  localStorage.setItem('metas_v3', JSON.stringify(metas));
+  localStorage.setItem('perfil_v3', JSON.stringify(perfil));
 }
 
+// ─── Navigation ──────────────────────────────────────────────────────────────
 function goTo(screen) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + screen).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => {
-    if (n.textContent.toLowerCase().includes(screen === 'dashboard' ? 'dashboard' : screen === 'metas' ? 'metas' : screen === 'calendario' ? 'calend' : screen === 'conquistas' ? 'conquis' : 'perfil'))
-      n.classList.add('active');
+    n.classList.remove('active');
+    const txt = n.textContent.toLowerCase();
+    const matches = {
+      dashboard:    txt.includes('dashboard'),
+      metas:        txt.includes('metas'),
+      calendario:   txt.includes('calend'),
+      conquistas:   txt.includes('conquis'),
+      perfil:       txt.includes('perfil'),
+    };
+    if (matches[screen]) n.classList.add('active');
   });
-  if (screen === 'dashboard') renderDashboard();
-  if (screen === 'metas') renderMetas();
-  if (screen === 'calendario') renderCalendario();
-  if (screen === 'conquistas') renderConquistas();
-  if (screen === 'perfil') renderPerfil();
+
+  const renders = { dashboard: renderDashboard, metas: renderMetas, calendario: renderCalendario, conquistas: renderConquistas, perfil: renderPerfil };
+  if (renders[screen]) renders[screen]();
 }
 
+// ─── Theme ────────────────────────────────────────────────────────────────────
 function toggleTheme() {
-  const d = document.documentElement;
-  const dark = d.getAttribute('data-theme') === 'dark';
-  d.setAttribute('data-theme', dark ? '' : 'dark');
-  document.getElementById('theme-icon').textContent = dark ? '🌙' : '☀️';
-  document.getElementById('theme-label').textContent = dark ? 'Modo escuro' : 'Modo claro';
-  localStorage.setItem('tema', dark ? 'light' : 'dark');
+  const html = document.documentElement;
+  const isDark = html.classList.contains('dark');
+  html.classList.toggle('dark');
+  const svg = document.getElementById('theme-svg');
+  const label = document.getElementById('theme-label');
+  if (isDark) {
+    svg.innerHTML = '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>';
+    label.textContent = 'Modo escuro';
+  } else {
+    svg.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+    label.textContent = 'Modo claro';
+  }
+  localStorage.setItem('tema', isDark ? 'light' : 'dark');
 }
 
+// ─── Modal ────────────────────────────────────────────────────────────────────
 function abrirModal(id = null) {
   editandoId = id;
-  document.getElementById('modal-title').textContent = id ? 'Editar Meta' : 'Nova Meta';
   const meta = id ? metas.find(m => m.id === id) : null;
-  document.getElementById('meta-titulo').value = meta ? meta.titulo : '';
-  document.getElementById('meta-desc').value = meta ? meta.desc : '';
-  document.getElementById('meta-cat').value = meta ? meta.cat : 'tech';
-  document.getElementById('meta-prio').value = meta ? meta.prio : 'media';
-  document.getElementById('meta-prazo').value = meta ? meta.prazo : '';
-  document.getElementById('meta-tipo').value = meta ? meta.tipo : 'progresso';
-  document.getElementById('meta-prog').value = meta ? meta.prog : 0;
-  document.getElementById('meta-check-itens').value = meta && meta.checklist ? meta.checklist.map(c => c.texto).join('\n') : '';
+  document.getElementById('modal-title').textContent = id ? 'Editar Meta' : 'Nova Meta';
+  document.getElementById('meta-titulo').value = meta?.titulo || '';
+  document.getElementById('meta-desc').value = meta?.desc || '';
+  document.getElementById('meta-cat').value = meta?.cat || 'tech';
+  document.getElementById('meta-prio').value = meta?.prio || 'media';
+  document.getElementById('meta-prazo').value = meta?.prazo || '';
+  document.getElementById('meta-tipo').value = meta?.tipo || 'progresso';
+  document.getElementById('meta-prog').value = meta?.prog || 0;
+  document.getElementById('meta-check-itens').value = meta?.checklist ? meta.checklist.map(c => c.texto).join('\n') : '';
   toggleTipoMeta();
   document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('meta-titulo').focus(), 100);
 }
 
 function fecharModal() { document.getElementById('modal-overlay').classList.remove('open'); }
@@ -95,9 +110,10 @@ function toggleTipoMeta() {
   document.getElementById('grupo-checklist').style.display = tipo === 'checklist' ? '' : 'none';
 }
 
+// ─── Meta CRUD ────────────────────────────────────────────────────────────────
 function salvarMeta() {
   const titulo = document.getElementById('meta-titulo').value.trim();
-  if (!titulo) { toast('⚠️', 'Informe o título da meta!'); return; }
+  if (!titulo) { toast('warn', 'Informe o título da meta!'); return; }
 
   const tipo = document.getElementById('meta-tipo').value;
   let checklist = [];
@@ -105,16 +121,14 @@ function salvarMeta() {
     const linhas = document.getElementById('meta-check-itens').value.split('\n').filter(l => l.trim());
     if (editandoId) {
       const old = metas.find(m => m.id === editandoId);
-      checklist = linhas.map((txt, i) => {
-        const existing = old && old.checklist ? old.checklist.find(c => c.texto === txt) : null;
-        return existing || { texto: txt.trim(), feito: false };
-      });
+      checklist = linhas.map(txt => old?.checklist?.find(c => c.texto === txt) || { texto: txt.trim(), feito: false });
     } else {
       checklist = linhas.map(txt => ({ texto: txt.trim(), feito: false }));
     }
   }
 
-  const prog = tipo === 'progresso' ? Math.min(100, Math.max(0, parseInt(document.getElementById('meta-prog').value) || 0))
+  const prog = tipo === 'progresso'
+    ? Math.min(100, Math.max(0, parseInt(document.getElementById('meta-prog').value) || 0))
     : checklist.length ? Math.round(checklist.filter(c => c.feito).length / checklist.length * 100) : 0;
 
   const status = prog >= 100 ? 'concluida' : 'em-andamento';
@@ -124,46 +138,46 @@ function salvarMeta() {
     const antiga = metas[idx];
     if (status === 'concluida' && antiga.status !== 'concluida') {
       perfil.xp = (perfil.xp || 0) + 50;
-      toast('🎉', 'Meta concluída! +50 XP');
+      toast('success', 'Meta concluída! +50 XP');
     }
     metas[idx] = { ...antiga, titulo, desc: document.getElementById('meta-desc').value, cat: document.getElementById('meta-cat').value, prio: document.getElementById('meta-prio').value, prazo: document.getElementById('meta-prazo').value, tipo, prog, checklist, status };
   } else {
     const nova = { id: Date.now().toString(), titulo, desc: document.getElementById('meta-desc').value, cat: document.getElementById('meta-cat').value, prio: document.getElementById('meta-prio').value, prazo: document.getElementById('meta-prazo').value, tipo, prog, checklist, status, criada: new Date().toISOString() };
     metas.push(nova);
     perfil.xp = (perfil.xp || 0) + 10;
-    toast('✅', 'Meta criada! +10 XP');
+    toast('success', 'Meta criada! +10 XP');
   }
 
-  salvar();
+  salvarLocal();
   fecharModal();
   renderDashboard();
   if (document.getElementById('screen-metas').classList.contains('active')) renderMetas();
   verificarConquistas();
+  atualizarSidebar();
 }
 
 function excluirMeta(id) {
   if (!confirm('Excluir esta meta?')) return;
   metas = metas.filter(m => m.id !== id);
-  salvar();
+  salvarLocal();
   renderMetas();
   renderDashboard();
-  toast('🗑️', 'Meta excluída');
+  toast('info', 'Meta excluída');
 }
 
 function toggleCheck(metaId, idx) {
   const meta = metas.find(m => m.id === metaId);
   if (!meta) return;
   meta.checklist[idx].feito = !meta.checklist[idx].feito;
-  const feitos = meta.checklist.filter(c => c.feito).length;
-  meta.prog = Math.round(feitos / meta.checklist.length * 100);
+  meta.prog = Math.round(meta.checklist.filter(c => c.feito).length / meta.checklist.length * 100);
   if (meta.prog >= 100 && meta.status !== 'concluida') {
     meta.status = 'concluida';
     perfil.xp = (perfil.xp || 0) + 50;
-    toast('🎉', 'Meta concluída! +50 XP');
+    toast('success', 'Meta concluída! +50 XP');
   } else {
     meta.status = meta.prog >= 100 ? 'concluida' : 'em-andamento';
   }
-  salvar();
+  salvarLocal();
   renderMetas();
   renderDashboard();
   verificarConquistas();
@@ -176,16 +190,17 @@ function atualizarProgresso(metaId, valor) {
   if (meta.prog >= 100 && meta.status !== 'concluida') {
     meta.status = 'concluida';
     perfil.xp = (perfil.xp || 0) + 50;
-    toast('🎉', 'Meta concluída! +50 XP');
-    salvar();
+    toast('success', 'Meta concluída! +50 XP');
+    salvarLocal();
     renderMetas();
     verificarConquistas();
   } else {
     meta.status = meta.prog >= 100 ? 'concluida' : 'em-andamento';
-    salvar();
+    salvarLocal();
   }
 }
 
+// ─── Filters ─────────────────────────────────────────────────────────────────
 function setFiltro(f, btn) {
   filtroAtual = f;
   document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -203,75 +218,96 @@ function metasFiltradas() {
   });
 }
 
+// ─── Helpers ─────────────────────────────────────────────────────────────────
 function corProg(p) {
-  if (p >= 80) return '#2d6a4f';
-  if (p >= 50) return '#52b788';
-  if (p >= 25) return '#f4a261';
-  return '#e63946';
+  if (p >= 80) return '#22C55E';
+  if (p >= 50) return '#5B47E0';
+  if (p >= 25) return '#F59E0B';
+  return '#EF4444';
 }
 
 function diasRestantes(prazo) {
   if (!prazo) return null;
-  const diff = Math.ceil((new Date(prazo) - new Date()) / 86400000);
-  return diff;
+  return Math.ceil((new Date(prazo) - new Date()) / 86400000);
 }
 
+function prioColor(prio) {
+  return { alta: '#EF4444', media: '#F59E0B', baixa: '#3B82F6' }[prio] || '#A1A1AA';
+}
+
+// ─── Render: Metas ────────────────────────────────────────────────────────────
 function renderMetas() {
   const lista = metasFiltradas();
   const container = document.getElementById('metas-container');
   document.getElementById('empty-metas').style.display = lista.length ? 'none' : '';
-
-  const cards = container.querySelectorAll('.meta-card');
-  cards.forEach(c => c.remove());
+  container.querySelectorAll('.meta-card').forEach(c => c.remove());
 
   lista.forEach(meta => {
     const dias = diasRestantes(meta.prazo);
-    const prazoStr = meta.prazo ? (dias === null ? '' : dias < 0 ? `<span style="color:var(--danger);">Atrasada ${Math.abs(dias)}d</span>` : dias === 0 ? `<span style="color:var(--warning);">Hoje!</span>` : `${dias}d restantes`) : '—';
+    let prazoHtml = '—';
+    if (meta.prazo) {
+      if (dias < 0) prazoHtml = `<span class="text-red-500 font-semibold">Atrasada ${Math.abs(dias)}d</span>`;
+      else if (dias === 0) prazoHtml = `<span class="text-amber-500 font-semibold">Hoje!</span>`;
+      else prazoHtml = `<span class="text-zinc-500">${dias}d restantes</span>`;
+    }
+
     const catInfo = cats[meta.cat] || cats.pessoal;
-    const prioEmoji = { alta: '🔴', media: '🟡', baixa: '🔵' }[meta.prio];
-    const prioLabel = { alta: 'Alta', media: 'Média', baixa: 'Baixa' }[meta.prio];
+    const icon = catIcons[meta.cat] || catIcons.pessoal;
 
     let progHtml = '';
-    if (meta.tipo === 'checklist' && meta.checklist && meta.checklist.length) {
-      progHtml = `<div class="checklist">${meta.checklist.map((c, i) =>
-        `<label class="check-item ${c.feito ? 'done' : ''}"><input type="checkbox" ${c.feito ? 'checked' : ''} onchange="toggleCheck('${meta.id}',${i})"/><span>${c.texto}</span></label>`
+    if (meta.tipo === 'checklist' && meta.checklist?.length) {
+      progHtml = `<div class="mt-3 space-y-0.5">${meta.checklist.map((c, i) =>
+        `<label class="check-item ${c.feito ? 'done' : ''}">
+          <input type="checkbox" ${c.feito ? 'checked' : ''} onchange="toggleCheck('${meta.id}',${i})" class="mt-0.5 accent-violet-600"/>
+          <span>${c.texto}</span>
+        </label>`
       ).join('')}</div>`;
     } else {
-      progHtml = `
-        <div class="progress-wrap">
-          <div class="progress-label"><span>Progresso</span><span>${meta.prog}%</span></div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${meta.prog}%;background:${corProg(meta.prog)};"></div></div>
-          <input type="range" min="0" max="100" value="${meta.prog}" style="width:100%;margin-top:8px;accent-color:var(--accent);" oninput="atualizarProgresso('${meta.id}',this.value);this.previousElementSibling.previousElementSibling.lastElementChild.textContent=this.value+'%';this.previousElementSibling.firstElementChild.style.width=this.value+'%';"/>
-        </div>`;
+      progHtml = `<div class="mt-3">
+        <div class="flex justify-between text-xs text-zinc-500 mb-1.5">
+          <span>Progresso</span><span class="font-semibold" id="prog-val-${meta.id}">${meta.prog}%</span>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" id="prog-bar-${meta.id}" style="width:${meta.prog}%;background:${corProg(meta.prog)};"></div>
+        </div>
+        <input type="range" min="0" max="100" value="${meta.prog}" class="w-full mt-2"
+          oninput="atualizarProgresso('${meta.id}',this.value);document.getElementById('prog-val-${meta.id}').textContent=this.value+'%';document.getElementById('prog-bar-${meta.id}').style.width=this.value+'%';document.getElementById('prog-bar-${meta.id}').style.background='${corProg(meta.prog)}';"/>
+      </div>`;
     }
 
     const div = document.createElement('div');
     div.className = 'meta-card';
     div.innerHTML = `
-      <div class="meta-card-header">
-        <span class="meta-cat ${catInfo.cls}">${catInfo.label}</span>
-        <div class="meta-actions">
-          <button class="btn-icon" onclick="abrirModal('${meta.id}')" title="Editar">✏️</button>
-          <button class="btn-icon" onclick="excluirMeta('${meta.id}')" title="Excluir">🗑️</button>
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <span class="cat-tag ${catInfo.cls}">${icon} ${catInfo.label}</span>
+        <div class="flex gap-1 flex-shrink-0">
+          <button onclick="abrirModal('${meta.id}')" class="w-7 h-7 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center text-zinc-400 transition-colors" title="Editar">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button onclick="excluirMeta('${meta.id}')" class="w-7 h-7 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center justify-center text-zinc-400 hover:text-red-400 transition-colors" title="Excluir">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          </button>
         </div>
       </div>
-      <div class="meta-title">${meta.titulo}</div>
-      ${meta.desc ? `<div class="meta-desc">${meta.desc}</div>` : ''}
+      <p class="font-semibold text-sm mb-1">${meta.titulo}</p>
+      ${meta.desc ? `<p class="text-xs text-zinc-400 mb-1">${meta.desc}</p>` : ''}
       ${progHtml}
-      <div class="meta-footer">
-        <span class="meta-priority">${prioEmoji} ${prioLabel}</span>
-        <span>${prazoStr || (meta.prazo ? new Date(meta.prazo).toLocaleDateString('pt-BR') : '—')}</span>
-        ${meta.status === 'concluida' ? '<span style="color:var(--accent);font-weight:600;">✅ Concluída</span>' : ''}
+      <div class="flex items-center justify-between mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-800">
+        <div class="flex items-center gap-1.5">
+          <span class="prio-dot prio-${meta.prio}"></span>
+          <span class="text-xs text-zinc-500 capitalize">${{ alta: 'Alta', media: 'Média', baixa: 'Baixa' }[meta.prio]}</span>
+        </div>
+        <span class="text-xs">${prazoHtml}</span>
+        ${meta.status === 'concluida' ? `<span class="text-xs font-semibold text-green-600 flex items-center gap-1"><svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Concluída</span>` : ''}
       </div>`;
     container.appendChild(div);
   });
 }
 
+// ─── Render: Dashboard ────────────────────────────────────────────────────────
 function renderDashboard() {
-  const total = metas.length;
-  const concluidas = metas.filter(m => m.status === 'concluida').length;
-  document.getElementById('kpi-total').textContent = total;
-  document.getElementById('kpi-concluidas').textContent = concluidas;
+  document.getElementById('kpi-total').textContent = metas.length;
+  document.getElementById('kpi-concluidas').textContent = metas.filter(m => m.status === 'concluida').length;
   document.getElementById('kpi-streak').textContent = perfil.streak || 0;
   document.getElementById('kpi-xp').textContent = perfil.xp || 0;
   document.getElementById('header-nome').textContent = perfil.nome || 'Você';
@@ -281,33 +317,43 @@ function renderDashboard() {
   const dashAlta = document.getElementById('dash-alta');
   if (altas.length) {
     dashAlta.innerHTML = altas.map(m => `
-      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
-        <div style="flex:1;">
-          <div style="font-size:14px;font-weight:500;">${m.titulo}</div>
-          <div style="font-size:12px;color:var(--text2);">${m.prog}% concluído</div>
+      <div class="flex items-center gap-3 py-2.5 border-b border-zinc-100 dark:border-zinc-800 last:border-0">
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium truncate">${m.titulo}</p>
+          <p class="text-xs text-zinc-400">${m.prog}% concluído</p>
         </div>
-        <div style="width:40px;height:40px;">
-          <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--surface2)" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="${corProg(m.prog)}" stroke-width="4" stroke-dasharray="${Math.round(m.prog / 100 * 100.53)} 100.53" stroke-linecap="round" transform="rotate(-90 20 20)"/><text x="20" y="24" text-anchor="middle" font-size="9" fill="var(--text)" font-weight="600">${m.prog}%</text></svg>
-        </div>
+        <svg width="36" height="36" viewBox="0 0 36 36">
+          <circle cx="18" cy="18" r="14" fill="none" stroke="#F0F0F2" stroke-width="4"/>
+          <circle cx="18" cy="18" r="14" fill="none" stroke="${corProg(m.prog)}" stroke-width="4"
+            stroke-dasharray="${Math.round(m.prog / 100 * 87.96)} 87.96"
+            stroke-linecap="round" transform="rotate(-90 18 18)"/>
+          <text x="18" y="22" text-anchor="middle" font-size="8" fill="currentColor" font-weight="600">${m.prog}%</text>
+        </svg>
       </div>`).join('');
   } else {
-    dashAlta.innerHTML = '<p style="font-size:13px;color:var(--text3);">Nenhuma meta de alta prioridade</p>';
+    dashAlta.innerHTML = '<p class="text-xs text-zinc-400">Nenhuma meta de alta prioridade</p>';
   }
 
   // Vencendo em breve
-  const proximas = metas.filter(m => m.prazo && m.status !== 'concluida').map(m => ({ ...m, dias: diasRestantes(m.prazo) })).filter(m => m.dias !== null && m.dias >= 0 && m.dias <= 7).sort((a, b) => a.dias - b.dias).slice(0, 3);
+  const proximas = metas
+    .filter(m => m.prazo && m.status !== 'concluida')
+    .map(m => ({ ...m, dias: diasRestantes(m.prazo) }))
+    .filter(m => m.dias !== null && m.dias >= 0 && m.dias <= 7)
+    .sort((a, b) => a.dias - b.dias).slice(0, 3);
   const dashPrazo = document.getElementById('dash-prazo');
   if (proximas.length) {
     dashPrazo.innerHTML = proximas.map(m => `
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
-        <div style="font-size:14px;font-weight:500;">${m.titulo}</div>
-        <span style="font-size:12px;font-weight:600;color:${m.dias === 0 ? 'var(--danger)' : 'var(--warning)'};">${m.dias === 0 ? 'Hoje' : m.dias + 'd'}</span>
+      <div class="flex items-center justify-between py-2.5 border-b border-zinc-100 dark:border-zinc-800 last:border-0">
+        <p class="text-sm font-medium truncate flex-1 mr-2">${m.titulo}</p>
+        <span class="text-xs font-bold px-2 py-1 rounded-lg ${m.dias === 0 ? 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400' : 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400'}">
+          ${m.dias === 0 ? 'Hoje' : m.dias + 'd'}
+        </span>
       </div>`).join('');
   } else {
-    dashPrazo.innerHTML = '<p style="font-size:13px;color:var(--text3);">Nenhuma meta com prazo próximo</p>';
+    dashPrazo.innerHTML = '<p class="text-xs text-zinc-400">Nenhuma meta com prazo próximo</p>';
   }
 
-  // Progresso por categoria
+  // Categorias
   const catKeys = [...new Set(metas.map(m => m.cat))];
   const dashCat = document.getElementById('dash-categorias');
   if (catKeys.length) {
@@ -315,28 +361,31 @@ function renderDashboard() {
       const catMetas = metas.filter(m => m.cat === cat);
       const avg = Math.round(catMetas.reduce((s, m) => s + m.prog, 0) / catMetas.length);
       const catInfo = cats[cat] || cats.pessoal;
-      return `<div style="margin-bottom:12px;">
-        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
-          <span>${catInfo.label} <span style="color:var(--text3);">(${catMetas.length})</span></span>
-          <span style="font-weight:500;">${avg}%</span>
+      return `<div class="mb-3 last:mb-0">
+        <div class="flex justify-between text-sm mb-1.5">
+          <span class="font-medium">${catInfo.label} <span class="text-zinc-400 font-normal text-xs">(${catMetas.length})</span></span>
+          <span class="font-semibold text-xs">${avg}%</span>
         </div>
-        <div class="progress-bar"><div class="progress-fill" style="width:${avg}%;background:${corProg(avg)};"></div></div>
+        <div class="prog-track">
+          <div class="prog-fill" style="width:${avg}%;background:${corProg(avg)};"></div>
+        </div>
       </div>`;
     }).join('');
   } else {
-    dashCat.innerHTML = '<p style="font-size:13px;color:var(--text3);">Adicione metas para ver o progresso por categoria.</p>';
+    dashCat.innerHTML = '<p class="text-xs text-zinc-400">Adicione metas para ver o progresso por categoria.</p>';
   }
 }
 
+// ─── Render: Conquistas ───────────────────────────────────────────────────────
 function renderConquistas() {
   const container = document.getElementById('badges-container');
   container.innerHTML = conquistas.map(b => {
     const unlocked = b.cond();
     return `<div class="badge-item ${unlocked ? 'unlocked' : ''}">
-      <span class="badge-emoji">${b.emoji}</span>
-      <div class="badge-name">${b.nome}</div>
-      <div class="badge-desc">${b.desc}</div>
-      ${unlocked ? '<div style="font-size:11px;color:var(--gold);font-weight:600;margin-top:4px;">Desbloqueada!</div>' : ''}
+      <div class="text-3xl mb-2">${b.emoji}</div>
+      <p class="text-sm font-semibold mb-1">${b.nome}</p>
+      <p class="text-xs text-zinc-400">${b.desc}</p>
+      ${unlocked ? '<p class="text-xs font-bold text-violet-500 mt-2">Desbloqueada!</p>' : ''}
     </div>`;
   }).join('');
 }
@@ -344,28 +393,28 @@ function renderConquistas() {
 function verificarConquistas() {
   conquistas.forEach(b => {
     const key = 'badge_' + b.id;
-    const já = localStorage.getItem(key);
-    if (!já && b.cond()) {
+    if (!localStorage.getItem(key) && b.cond()) {
       localStorage.setItem(key, '1');
-      setTimeout(() => toast(b.emoji, `Conquista desbloqueada: ${b.nome}!`), 300);
+      setTimeout(() => toast('trophy', `Conquista desbloqueada: ${b.nome}!`), 300);
     }
   });
 }
 
+// ─── Render: Perfil ───────────────────────────────────────────────────────────
 function renderPerfil() {
   document.getElementById('perfil-nome-exib').textContent = perfil.nome || 'Usuário';
   document.getElementById('perfil-bio-exib').textContent = perfil.bio || '—';
-  document.getElementById('perfil-avatar').textContent = perfil.avatar || '👤';
   document.getElementById('perf-nome').value = perfil.nome || '';
   document.getElementById('perf-bio').value = perfil.bio || '';
-  document.getElementById('perf-avatar').value = perfil.avatar || '';
+
+  // Avatar
+  atualizarAvatarUI();
 
   const xp = perfil.xp || 0;
   const nivel = Math.floor(xp / 100) + 1;
   const xpAtual = xp % 100;
   document.getElementById('perfil-nivel').textContent = nivel;
   document.getElementById('perfil-xp-atual').textContent = xpAtual;
-  document.getElementById('perfil-xp-next').textContent = 100;
   document.getElementById('perfil-xp-bar').style.width = xpAtual + '%';
   document.getElementById('perfil-total').textContent = metas.length;
   document.getElementById('perfil-conc').textContent = metas.filter(m => m.status === 'concluida').length;
@@ -374,11 +423,9 @@ function renderPerfil() {
   // Streak dots
   const bar = document.getElementById('streak-bar');
   bar.innerHTML = '';
-  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
   for (let i = 29; i >= 0; i--) {
-    const d = new Date(hoje); d.setDate(hoje.getDate() - i);
     const dot = document.createElement('div');
-    dot.className = 'streak-dot' + (i === 0 ? ' today' : '');
+    dot.className = `sdot ${i === 0 ? 'active' : ''}`;
     bar.appendChild(dot);
   }
 }
@@ -386,39 +433,89 @@ function renderPerfil() {
 function salvarPerfil() {
   perfil.nome = document.getElementById('perf-nome').value || 'Você';
   perfil.bio = document.getElementById('perf-bio').value;
-  perfil.avatar = document.getElementById('perf-avatar').value || '👤';
-  salvar();
+  salvarLocal();
   renderPerfil();
   document.getElementById('header-nome').textContent = perfil.nome;
-  toast('✅', 'Perfil salvo!');
+  atualizarSidebar();
+  toast('success', 'Perfil salvo!');
 }
 
+// ─── Foto de perfil ───────────────────────────────────────────────────────────
+function handleFotoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    perfil.foto = e.target.result;
+    salvarLocal();
+    atualizarAvatarUI();
+    atualizarSidebar();
+    toast('success', 'Foto atualizada!');
+  };
+  reader.readAsDataURL(file);
+}
+
+function atualizarAvatarUI() {
+  const hasFoto = perfil.foto && perfil.foto.length > 0;
+
+  // Perfil page
+  const svg = document.getElementById('perfil-avatar-svg');
+  const img = document.getElementById('perfil-avatar-img');
+  if (hasFoto) {
+    img.src = perfil.foto;
+    img.style.display = 'block';
+    svg.style.display = 'none';
+  } else {
+    img.style.display = 'none';
+    svg.style.display = 'block';
+  }
+
+  // Sidebar
+  const sidebarSvg = document.getElementById('sidebar-avatar-svg');
+  const sidebarImg = document.getElementById('sidebar-avatar-img');
+  if (hasFoto) {
+    sidebarImg.src = perfil.foto;
+    sidebarImg.style.display = 'block';
+    sidebarSvg.style.display = 'none';
+  } else {
+    sidebarImg.style.display = 'none';
+    sidebarSvg.style.display = 'block';
+  }
+}
+
+function atualizarSidebar() {
+  document.getElementById('sidebar-nome').textContent = perfil.nome || 'Você';
+  const nivel = Math.floor((perfil.xp || 0) / 100) + 1;
+  document.getElementById('sidebar-nivel').textContent = `Nível ${nivel}`;
+  atualizarAvatarUI();
+}
+
+// ─── Render: Calendário ───────────────────────────────────────────────────────
 function renderCalendario() {
   const diasSem = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-  const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
-  const header = document.getElementById('cal-header');
-  header.innerHTML = diasSem.map(d => `<div class="cal-day-label">${d}</div>`).join('');
+  document.getElementById('cal-header').innerHTML = diasSem.map(d =>
+    `<div class="text-xs font-semibold text-zinc-400 text-center py-1">${d}</div>`
+  ).join('');
 
   const grid = document.getElementById('cal-grid');
   const titulo = document.getElementById('cal-titulo');
-  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
 
   if (calView === 'mensal') {
     titulo.textContent = `${meses[calData.getMonth()]} ${calData.getFullYear()}`;
-    const primeiroDia = new Date(calData.getFullYear(), calData.getMonth(), 1);
-    const ultimoDia = new Date(calData.getFullYear(), calData.getMonth() + 1, 0);
-    const startDow = primeiroDia.getDay();
-
-    let html = '<div class="calendar-grid">';
-    for (let i = 0; i < startDow; i++) html += '<div></div>';
-    for (let d = 1; d <= ultimoDia.getDate(); d++) {
+    const primeiro = new Date(calData.getFullYear(), calData.getMonth(), 1);
+    const ultimo = new Date(calData.getFullYear(), calData.getMonth() + 1, 0);
+    let html = '<div class="cal-grid">';
+    for (let i = 0; i < primeiro.getDay(); i++) html += '<div></div>';
+    for (let d = 1; d <= ultimo.getDate(); d++) {
       const thisDate = new Date(calData.getFullYear(), calData.getMonth(), d);
       const dateStr = thisDate.toISOString().split('T')[0];
       const hasMeta = metas.some(m => m.prazo === dateStr);
       const isHoje = thisDate.getTime() === hoje.getTime();
       const expired = metas.some(m => m.prazo === dateStr && m.status !== 'concluida') && thisDate < hoje;
-      html += `<div class="cal-day ${hasMeta ? 'has-meta' : ''} ${isHoje ? 'today' : ''} ${expired ? 'expired' : ''}" title="${hasMeta ? 'Tem meta neste dia' : ''}">${d}</div>`;
+      html += `<div class="cal-day ${hasMeta ? 'has-meta' : ''} ${isHoje ? 'today' : ''} ${expired ? 'expired' : ''}">${d}</div>`;
     }
     html += '</div>';
     grid.innerHTML = html;
@@ -426,7 +523,7 @@ function renderCalendario() {
     const inicio = new Date(hoje);
     inicio.setDate(hoje.getDate() - hoje.getDay());
     titulo.textContent = `Semana de ${inicio.toLocaleDateString('pt-BR')}`;
-    let html = '<div class="calendar-grid">';
+    let html = '<div class="cal-grid">';
     for (let i = 0; i < 7; i++) {
       const d = new Date(inicio); d.setDate(inicio.getDate() + i);
       const dateStr = d.toISOString().split('T')[0];
@@ -449,16 +546,19 @@ function renderCalendario() {
   if (metasMes.length) {
     lista.innerHTML = metasMes.map(m => {
       const dias = diasRestantes(m.prazo);
-      return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
-        <span class="meta-cat ${(cats[m.cat] || cats.pessoal).cls}" style="min-width:fit-content;">${(cats[m.cat] || cats.pessoal).label}</span>
-        <span style="flex:1;font-size:14px;font-weight:500;">${m.titulo}</span>
-        <span style="font-size:12px;color:var(--text2);">${new Date(m.prazo).toLocaleDateString('pt-BR')}</span>
-        <span style="font-size:12px;font-weight:600;color:${dias < 0 ? 'var(--danger)' : dias <= 3 ? 'var(--warning)' : 'var(--text2)'};">${dias < 0 ? 'Atrasada' : dias === 0 ? 'Hoje' : dias + 'd'}</span>
-        ${m.status === 'concluida' ? '<span style="color:var(--accent);">✅</span>' : ''}
+      const catInfo = cats[m.cat] || cats.pessoal;
+      return `<div class="flex items-center gap-3 py-2.5 border-b border-zinc-100 dark:border-zinc-800 last:border-0">
+        <span class="cat-tag ${catInfo.cls}">${catInfo.label}</span>
+        <span class="flex-1 text-sm font-medium truncate">${m.titulo}</span>
+        <span class="text-xs text-zinc-400">${new Date(m.prazo).toLocaleDateString('pt-BR')}</span>
+        <span class="text-xs font-semibold ${dias < 0 ? 'text-red-500' : dias <= 3 ? 'text-amber-500' : 'text-zinc-400'}">
+          ${dias < 0 ? 'Atrasada' : dias === 0 ? 'Hoje' : dias + 'd'}
+        </span>
+        ${m.status === 'concluida' ? `<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#22C55E" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
       </div>`;
     }).join('');
   } else {
-    lista.innerHTML = '<p style="font-size:13px;color:var(--text3);">Nenhuma meta com prazo neste mês.</p>';
+    lista.innerHTML = '<p class="text-xs text-zinc-400">Nenhuma meta com prazo neste mês.</p>';
   }
 }
 
@@ -466,96 +566,92 @@ function mesAnterior() { calData.setMonth(calData.getMonth() - 1); renderCalenda
 function proximoMes() { calData.setMonth(calData.getMonth() + 1); renderCalendario(); }
 function setViewCal(view, btn) {
   calView = view;
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
   renderCalendario();
 }
 
-function toast(icon, msg) {
+// ─── Toast ────────────────────────────────────────────────────────────────────
+let toastTimer;
+function toast(type, msg) {
   const t = document.getElementById('toast');
-  document.getElementById('toast-icon').textContent = icon;
+  const svg = document.getElementById('toast-svg');
+  const icons = {
+    success: `<polyline points="20 6 9 17 4 12"/>`,
+    warn:    `<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>`,
+    info:    `<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>`,
+    trophy:  `<path d="M8 21h8M12 17v4M7 4H5a2 2 0 00-2 2v3c0 3.3 2.7 6 6 6h6c3.3 0 6-2.7 6-6V6a2 2 0 00-2-2h-2M7 4h10v7a5 5 0 01-10 0V4z"/>`,
+  };
+  const colors = { success: '#22C55E', warn: '#F59E0B', info: '#3B82F6', trophy: '#F59E0B' };
+  svg.innerHTML = `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="${colors[type] || '#22C55E'}" stroke-width="2.5">${icons[type] || icons.success}</svg>`;
   document.getElementById('toast-msg').textContent = msg;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3000);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
 }
 
-// Notificações do navegador
-function pedirNotificacao() {
-  if ('Notification' in window && Notification.permission === 'default') {
-    Notification.requestPermission().then(p => {
-      if (p === 'granted') toast('🔔', 'Notificações ativadas!');
-    });
-  }
-}
-
-function verificarPrazos() {
-  if (Notification.permission !== 'granted') return;
-  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-  metas.filter(m => m.prazo && m.status !== 'concluida').forEach(m => {
-    const dias = diasRestantes(m.prazo);
-    if (dias === 1) new Notification('⏰ Meta vencendo amanhã!', { body: m.titulo, icon: '/favicon.ico' });
-    if (dias === 0) new Notification('🔥 Meta vence hoje!', { body: m.titulo });
-  });
-}
-
-// Streak
+// ─── Streak ───────────────────────────────────────────────────────────────────
 function atualizarStreak() {
   const hoje = new Date().toDateString();
   if (perfil.ultimoAcesso !== hoje) {
     const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
     if (perfil.ultimoAcesso === ontem.toDateString()) {
       perfil.streak = (perfil.streak || 0) + 1;
-    } else if (perfil.ultimoAcesso !== hoje) {
+    } else {
       perfil.streak = 1;
     }
     perfil.ultimoAcesso = hoje;
-    salvar();
+    salvarLocal();
   }
 }
 
-// Init
+// ─── Notificações ─────────────────────────────────────────────────────────────
+function pedirNotificacao() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().then(p => {
+      if (p === 'granted') toast('success', 'Notificações ativadas!');
+    });
+  }
+}
+
+function verificarPrazos() {
+  if (Notification.permission !== 'granted') return;
+  metas.filter(m => m.prazo && m.status !== 'concluida').forEach(m => {
+    const dias = diasRestantes(m.prazo);
+    if (dias === 1) new Notification('Meta vencendo amanhã!', { body: m.titulo });
+    if (dias === 0) new Notification('Meta vence hoje!', { body: m.titulo });
+  });
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+// Tema
 if (localStorage.getItem('tema') === 'dark') {
-  document.documentElement.setAttribute('data-theme', 'dark');
-  document.getElementById('theme-icon').textContent = '☀️';
-  document.getElementById('theme-label').textContent = 'Modo claro';
+  document.documentElement.classList.add('dark');
+  const svg = document.getElementById('theme-svg');
+  if (svg) svg.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  const label = document.getElementById('theme-label');
+  if (label) label.textContent = 'Modo claro';
 }
 
 atualizarStreak();
+atualizarSidebar();
 renderDashboard();
 pedirNotificacao();
 setTimeout(verificarPrazos, 1000);
 
-// Adicionar metas de exemplo se vazio
+// Dados de exemplo se vazio
 if (metas.length === 0) {
   metas = [
-    { id: '1', titulo: 'Aprender React', desc: 'Estudar os fundamentos e criar um projeto real', cat: 'tech', prio: 'alta', prazo: new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0], tipo: 'checklist', prog: 33, checklist: [{ texto: 'Estudar JSX e componentes', feito: true }, { texto: 'Aprender hooks (useState, useEffect)', feito: false }, { texto: 'Criar um projeto completo', feito: false }], status: 'em-andamento', criada: new Date().toISOString() },
-    { id: '2', titulo: 'Ler 12 livros este ano', desc: 'Um livro por mês, foco em desenvolvimento pessoal', cat: 'educacao', prio: 'media', prazo: new Date(new Date().getFullYear(), 11, 31).toISOString().split('T')[0], tipo: 'progresso', prog: 25, checklist: [], status: 'em-andamento', criada: new Date().toISOString() },
-    { id: '3', titulo: 'Reserva de emergência', desc: 'Economizar 6 meses de gastos', cat: 'financas', prio: 'alta', prazo: new Date(Date.now() + 180 * 86400000).toISOString().split('T')[0], tipo: 'progresso', prog: 60, checklist: [], status: 'em-andamento', criada: new Date().toISOString() },
+    { id: '1', titulo: 'Aprender React', desc: 'Estudar fundamentos e criar um projeto real', cat: 'tech', prio: 'alta', prazo: new Date(Date.now() + 30*86400000).toISOString().split('T')[0], tipo: 'checklist', prog: 33, checklist: [{texto:'Estudar JSX e componentes',feito:true},{texto:'Aprender hooks (useState, useEffect)',feito:false},{texto:'Criar um projeto completo',feito:false}], status:'em-andamento', criada:new Date().toISOString() },
+    { id: '2', titulo: 'Ler 12 livros este ano', desc: 'Um livro por mês, foco em desenvolvimento pessoal', cat: 'educacao', prio: 'media', prazo: new Date(new Date().getFullYear(),11,31).toISOString().split('T')[0], tipo:'progresso', prog:25, checklist:[], status:'em-andamento', criada:new Date().toISOString() },
+    { id: '3', titulo: 'Reserva de emergência', desc: 'Economizar 6 meses de gastos', cat: 'financas', prio: 'alta', prazo: new Date(Date.now() + 180*86400000).toISOString().split('T')[0], tipo:'progresso', prog:60, checklist:[], status:'em-andamento', criada:new Date().toISOString() },
   ];
   perfil.xp = 10;
-  salvar();
+  salvarLocal();
   renderDashboard();
 }
 
-async function addMeta() {
-  console.log("FUNÇÃO addMeta FOI CHAMADA");
-  const titulo = document.getElementById('tituloMeta').value;
-  const categoria = document.getElementById('categoriaMeta').value;
-
-  if (!titulo) return;
-
-  const novaMeta = {
-    id: Date.now(),
-    titulo: titulo,
-    categoria: categoria,
-    progresso: 0
-  };
-
-  await salvar(novaMeta); // 🔥 ESSA LINHA É A IMPORTANTE
-
-  metas.push(novaMeta);
-
-  document.getElementById('tituloMeta').value = '';
-
-  render();
-}
+// Keyboard shortcut: ESC fecha modal
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') fecharModal();
+});

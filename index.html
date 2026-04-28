@@ -1,307 +1,555 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="light">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Metas Pessoais</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="style.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+        colors: {
+          accent: { DEFAULT: '#5B47E0', light: '#EEF0FD', dark: '#4534c0' },
+          surface: { DEFAULT: '#FFFFFF', 2: '#F7F7F8', 3: '#F0F0F2' },
+          ink: { DEFAULT: '#18181B', 2: '#52525B', 3: '#A1A1AA' },
+          success: '#22C55E',
+          warning: '#F59E0B',
+          danger: '#EF4444',
+          gold: '#F59E0B',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  * { font-family: 'Plus Jakarta Sans', sans-serif; }
+  body { background: #F5F4F8; }
+  .dark body { background: #0F0F12; }
 
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 4px; }
+  .dark ::-webkit-scrollbar-thumb { background: #3f3f46; }
+
+  /* Sidebar */
+  .sidebar { width: 240px; min-width: 240px; background: #fff; border-right: 1px solid #E4E4E7; }
+  .dark .sidebar { background: #18181B; border-right-color: #27272A; }
+
+  /* Card */
+  .card { background: #fff; border: 1px solid #E4E4E7; border-radius: 14px; }
+  .dark .card { background: #18181B; border-color: #27272A; }
+
+  /* Nav item */
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; font-size: 14px; font-weight: 500; color: #52525B; cursor: pointer; transition: all 0.15s; width: 100%; text-align: left; }
+  .nav-item:hover { background: #F4F4F5; color: #18181B; }
+  .nav-item.active { background: #EEF0FD; color: #5B47E0; }
+  .dark .nav-item { color: #A1A1AA; }
+  .dark .nav-item:hover { background: #27272A; color: #FAFAFA; }
+  .dark .nav-item.active { background: #2E2A4A; color: #9D8DF5; }
+
+  /* Screen */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; display: none; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 18px; padding: 28px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; }
+  .dark .modal { background: #18181B; border: 1px solid #27272A; }
+
+  /* Progress bar */
+  .prog-track { background: #F0F0F2; border-radius: 999px; height: 6px; overflow: hidden; }
+  .dark .prog-track { background: #27272A; }
+  .prog-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+  /* XP bar */
+  .xp-track { background: #F0F0F2; border-radius: 999px; height: 8px; overflow: hidden; margin-top: 6px; }
+  .dark .xp-track { background: #27272A; }
+
+  /* Badge */
+  .badge-item { border: 1px solid #E4E4E7; border-radius: 14px; padding: 18px; text-align: center; transition: all 0.2s; opacity: 0.45; filter: grayscale(1); }
+  .badge-item.unlocked { opacity: 1; filter: none; border-color: #c7c0f8; background: #faf9ff; }
+  .dark .badge-item.unlocked { background: #1e1a33; border-color: #4c3fd1; }
+  .dark .badge-item { border-color: #27272A; }
+
+  /* Calendar */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 13px; cursor: default; color: #52525B; }
+  .dark .cal-day { color: #A1A1AA; }
+  .cal-day.today { background: #5B47E0; color: #fff; font-weight: 600; }
+  .cal-day.has-meta { background: #EEF0FD; color: #5B47E0; font-weight: 600; }
+  .dark .cal-day.has-meta { background: #2E2A4A; color: #9D8DF5; }
+  .cal-day.expired { background: #FEF2F2; color: #EF4444; }
+  .dark .cal-day.expired { background: #2A1A1A; color: #FCA5A5; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: #18181B; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 10px; z-index: 200; transform: translateY(80px); opacity: 0; transition: all 0.3s; pointer-events: none; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .dark .toast { background: #FAFAFA; color: #18181B; }
+
+  /* Streak dot */
+  .sdot { width: 10px; height: 10px; border-radius: 3px; background: #E4E4E7; }
+  .sdot.active { background: #5B47E0; }
+  .dark .sdot { background: #27272A; }
+  .dark .sdot.active { background: #7C6BF5; }
+
+  /* Profile avatar */
+  .avatar-ring { width: 80px; height: 80px; border-radius: 50%; border: 3px solid #5B47E0; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #EEF0FD; cursor: pointer; position: relative; }
+  .avatar-ring img { width: 100%; height: 100%; object-fit: cover; }
+  .avatar-ring .avatar-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; border-radius: 50%; }
+  .avatar-ring:hover .avatar-overlay { display: flex; }
+
+  /* Form controls */
+  .form-input { width: 100%; padding: 9px 12px; border: 1px solid #E4E4E7; border-radius: 9px; font-size: 14px; background: #fff; color: #18181B; outline: none; transition: border-color 0.15s; }
+  .form-input:focus { border-color: #5B47E0; box-shadow: 0 0 0 3px rgba(91,71,224,0.12); }
+  .dark .form-input { background: #27272A; border-color: #3F3F46; color: #FAFAFA; }
+  .dark .form-input:focus { border-color: #7C6BF5; }
+
+  /* Buttons */
+  .btn-primary { background: #5B47E0; color: #fff; padding: 9px 18px; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+  .btn-primary:hover { background: #4534C0; }
+  .btn-secondary { background: transparent; color: #52525B; padding: 9px 14px; border-radius: 9px; font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid #E4E4E7; transition: all 0.15s; }
+  .btn-secondary:hover { background: #F4F4F5; }
+  .dark .btn-secondary { color: #A1A1AA; border-color: #3F3F46; }
+  .dark .btn-secondary:hover { background: #27272A; }
+
+  /* Filter */
+  .filter-btn { padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; color: #52525B; border: 1px solid #E4E4E7; background: #fff; transition: all 0.15s; white-space: nowrap; }
+  .filter-btn:hover { background: #F4F4F5; }
+  .filter-btn.active { background: #5B47E0; color: #fff; border-color: transparent; }
+  .dark .filter-btn { background: #18181B; color: #A1A1AA; border-color: #27272A; }
+  .dark .filter-btn:hover { background: #27272A; }
+
+  /* Category tags */
+  .cat-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+  .cat-tech { background: #EFF6FF; color: #1D4ED8; }
+  .cat-saude { background: #FFF1F2; color: #BE123C; }
+  .cat-financas { background: #F0FDF4; color: #166534; }
+  .cat-educacao { background: #FFF7ED; color: #C2410C; }
+  .cat-habitos { background: #FAF5FF; color: #7E22CE; }
+  .cat-pessoal { background: #F0FDF4; color: #15803D; }
+  .dark .cat-tech { background: #1E2D4A; color: #93C5FD; }
+  .dark .cat-saude { background: #2A1A1E; color: #FDA4AF; }
+  .dark .cat-financas { background: #1A2A1E; color: #86EFAC; }
+  .dark .cat-educacao { background: #2A2010; color: #FCA5A5; }
+  .dark .cat-habitos { background: #2A1A3A; color: #C4B5FD; }
+  .dark .cat-pessoal { background: #1A2A1E; color: #86EFAC; }
+
+  /* Meta card */
+  .meta-card { background: #fff; border: 1px solid #E4E4E7; border-radius: 14px; padding: 18px; transition: box-shadow 0.15s; }
+  .meta-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+  .dark .meta-card { background: #18181B; border-color: #27272A; }
+
+  /* Tabs */
+  .tab-item { padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; color: #52525B; transition: all 0.15s; }
+  .tab-item.active { background: #EEF0FD; color: #5B47E0; }
+  .dark .tab-item { color: #A1A1AA; }
+  .dark .tab-item.active { background: #2E2A4A; color: #9D8DF5; }
+
+  /* Range */
+  input[type=range] { accent-color: #5B47E0; }
+
+  /* Checklist */
+  .check-item { display: flex; align-items: flex-start; gap: 9px; padding: 6px 0; font-size: 13px; border-bottom: 1px solid #F4F4F5; cursor: pointer; }
+  .dark .check-item { border-bottom-color: #27272A; }
+  .check-item.done span { text-decoration: line-through; color: #A1A1AA; }
+
+  /* Priority dot */
+  .prio-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .prio-alta { background: #EF4444; }
+  .prio-media { background: #F59E0B; }
+  .prio-baixa { background: #3B82F6; }
+
+  /* Sidebar avatar mini */
+  .sidebar-avatar { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; border: 2px solid #E4E4E7; background: #EEF0FD; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .dark .sidebar-avatar { border-color: #3F3F46; background: #2E2A4A; }
+  .sidebar-avatar img { width: 100%; height: 100%; object-fit: cover; }
+</style>
 </head>
-<body>
+<body class="text-zinc-900 dark:text-zinc-100 min-h-screen">
 
-<div class="app">
-  <aside class="sidebar">
-    <div class="logo">🌱 <span>Metas</span></div>
+<div class="flex h-screen overflow-hidden">
 
-    <span class="nav-section">Geral</span>
-    <button class="nav-item active" onclick="goTo('dashboard')">
-      <span class="nav-icon">📊</span> Dashboard
-    </button>
-    <button class="nav-item" onclick="goTo('metas')">
-      <span class="nav-icon">🎯</span> Minhas Metas
-    </button>
-    <button class="nav-item" onclick="goTo('calendario')">
-      <span class="nav-icon">📅</span> Calendário
-    </button>
+  <!-- SIDEBAR -->
+  <aside class="sidebar flex flex-col overflow-y-auto flex-shrink-0">
+    <!-- Logo -->
+    <div class="p-5 pb-3">
+      <div class="flex items-center gap-2">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="8" fill="#5B47E0"/>
+          <path d="M8 20L14 8L20 20" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 16H18" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span class="font-bold text-base text-zinc-900 dark:text-zinc-100">Metas</span>
+      </div>
+    </div>
 
-  
+    <!-- Nav -->
+    <nav class="px-3 py-2 flex-1">
+      <p class="text-xs font-semibold text-zinc-400 uppercase tracking-wider px-2 mb-2">Geral</p>
+      <button class="nav-item active" onclick="goTo('dashboard')">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="goTo('metas')">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="1"/></svg>
+        Minhas Metas
+      </button>
+      <button class="nav-item" onclick="goTo('calendario')">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Calendário
+      </button>
 
+      <p class="text-xs font-semibold text-zinc-400 uppercase tracking-wider px-2 mb-2 mt-5">Perfil</p>
+      <button class="nav-item" onclick="goTo('conquistas')">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4H5a2 2 0 00-2 2v3c0 3.3 2.7 6 6 6h6c3.3 0 6-2.7 6-6V6a2 2 0 00-2-2h-2M7 4h10v7a5 5 0 01-10 0V4z"/></svg>
+        Conquistas
+      </button>
+      <button class="nav-item" onclick="goTo('perfil')">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        Perfil
+      </button>
+    </nav>
 
-    <span class="nav-section">Perfil</span>
-    <button class="nav-item" onclick="goTo('conquistas')">
-      <span class="nav-icon">🏆</span> Conquistas
-    </button>
-    <button class="nav-item" onclick="goTo('perfil')">
-      <span class="nav-icon">👤</span> Perfil
-    </button>
-
-    <div class="sidebar-footer">
-      <button class="theme-btn" onclick="toggleTheme()">
-        <span id="theme-icon">🌙</span>
+    <!-- Sidebar footer -->
+    <div class="p-3 border-t border-zinc-200 dark:border-zinc-800">
+      <!-- User mini -->
+      <div class="flex items-center gap-2 p-2 mb-2">
+        <div class="sidebar-avatar" id="sidebar-avatar-wrap">
+          <svg id="sidebar-avatar-svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#A1A1AA" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <img id="sidebar-avatar-img" src="" style="display:none;" class="w-full h-full object-cover"/>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold text-zinc-800 dark:text-zinc-100 truncate" id="sidebar-nome">Você</p>
+          <p class="text-xs text-zinc-400" id="sidebar-nivel">Nível 1</p>
+        </div>
+      </div>
+      <button class="w-full flex items-center gap-2 p-2 rounded-lg text-sm text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors" onclick="toggleTheme()">
+        <svg id="theme-svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
         <span id="theme-label">Modo escuro</span>
       </button>
     </div>
   </aside>
 
-  <main class="main">
+  <!-- MAIN -->
+  <main class="flex-1 overflow-y-auto bg-zinc-50 dark:bg-zinc-950">
+    <div class="max-w-5xl mx-auto px-6 py-6">
 
-    <!-- DASHBOARD -->
-    <div class="screen active" id="screen-dashboard">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Olá, <span id="header-nome">Você</span> 👋</h1>
-          <p class="page-sub" id="header-sub">Vamos conquistar seus objetivos hoje!</p>
+      <!-- DASHBOARD -->
+      <div class="screen active" id="screen-dashboard">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Olá, <span id="header-nome">Você</span></h1>
+            <p class="text-zinc-500 text-sm mt-0.5" id="header-sub">Vamos conquistar seus objetivos hoje!</p>
+          </div>
+          <button class="btn-primary" onclick="abrirModal()">+ Nova Meta</button>
         </div>
-        <button class="btn btn-primary" onclick="abrirModal()">+ Nova Meta</button>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-4 gap-4 mb-6">
+          <div class="card p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Total</span>
+              <div class="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#5B47E0" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+            </div>
+            <p class="text-2xl font-bold" id="kpi-total">0</p>
+            <p class="text-xs text-zinc-400 mt-1">metas ativas</p>
+          </div>
+          <div class="card p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Concluídas</span>
+              <div class="w-8 h-8 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#22C55E" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </div>
+            <p class="text-2xl font-bold" id="kpi-concluidas">0</p>
+            <p class="text-xs text-zinc-400 mt-1">este mês</p>
+          </div>
+          <div class="card p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Streak</span>
+              <div class="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#F59E0B" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              </div>
+            </div>
+            <p class="text-2xl font-bold" id="kpi-streak">0</p>
+            <p class="text-xs text-zinc-400 mt-1">dias seguidos</p>
+          </div>
+          <div class="card p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">XP Total</span>
+              <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#F59E0B" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+            </div>
+            <p class="text-2xl font-bold" id="kpi-xp">0</p>
+            <p class="text-xs text-zinc-400 mt-1">pontos</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div class="card p-5">
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-7 h-7 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0">
+                <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#EF4444" stroke-width="2.5"><polyline points="23 7 13.5 15.5 8.5 10.5 1 17"/><polyline points="17 7 23 7 23 13"/></svg>
+              </div>
+              <h3 class="text-sm font-semibold">Prioridade Alta</h3>
+            </div>
+            <div id="dash-alta"><p class="text-xs text-zinc-400">Nenhuma meta de alta prioridade</p></div>
+          </div>
+          <div class="card p-5">
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
+                <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#F59E0B" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <h3 class="text-sm font-semibold">Vencendo em Breve</h3>
+            </div>
+            <div id="dash-prazo"><p class="text-xs text-zinc-400">Nenhuma meta com prazo próximo</p></div>
+          </div>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="text-sm font-semibold mb-4">Progresso por Categoria</h3>
+          <div id="dash-categorias"><p class="text-xs text-zinc-400">Adicione metas para ver o progresso por categoria.</p></div>
+        </div>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-icon">🎯</div>
-          <div class="kpi-label">Total de Metas</div>
-          <div class="kpi-value" id="kpi-total">0</div>
-          <div class="kpi-sub">ativas</div>
+      <!-- METAS -->
+      <div class="screen" id="screen-metas">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold">Minhas Metas</h1>
+            <p class="text-zinc-500 text-sm mt-0.5">Organize, acompanhe e conquiste seus objetivos</p>
+          </div>
+          <button class="btn-primary" onclick="abrirModal()">+ Nova Meta</button>
         </div>
-        <div class="kpi">
-          <div class="kpi-icon">✅</div>
-          <div class="kpi-label">Concluídas</div>
-          <div class="kpi-value" id="kpi-concluidas">0</div>
-          <div class="kpi-sub">este mês</div>
+
+        <div class="flex gap-2 flex-wrap mb-5">
+          <button class="filter-btn active" onclick="setFiltro('todas',this)">Todas</button>
+          <button class="filter-btn" onclick="setFiltro('em-andamento',this)">Em andamento</button>
+          <button class="filter-btn" onclick="setFiltro('concluida',this)">Concluídas</button>
+          <button class="filter-btn" onclick="setFiltro('alta',this)">Alta prioridade</button>
+          <button class="filter-btn" onclick="setFiltro('tech',this)">Tecnologia</button>
+          <button class="filter-btn" onclick="setFiltro('financas',this)">Finanças</button>
+          <button class="filter-btn" onclick="setFiltro('saude',this)">Saúde</button>
+          <button class="filter-btn" onclick="setFiltro('educacao',this)">Educação</button>
         </div>
-        <div class="kpi">
-          <div class="kpi-icon">🔥</div>
-          <div class="kpi-label">Streak</div>
-          <div class="kpi-value" id="kpi-streak">0</div>
-          <div class="kpi-sub">dias seguidos</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-icon">⭐</div>
-          <div class="kpi-label">XP Total</div>
-          <div class="kpi-value" id="kpi-xp">0</div>
-          <div class="kpi-sub">pontos</div>
+
+        <div class="grid grid-cols-2 gap-4" id="metas-container">
+          <div class="col-span-2 flex flex-col items-center justify-center py-16 text-center" id="empty-metas">
+            <div class="w-14 h-14 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center mb-4">
+              <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="#A1A1AA" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <p class="font-semibold text-zinc-700 dark:text-zinc-300">Nenhuma meta ainda</p>
+            <p class="text-sm text-zinc-400 mt-1">Clique em "+ Nova Meta" para começar!</p>
+          </div>
         </div>
       </div>
 
-      <!-- Metas em destaque -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;">
-        <div class="card">
-          <h3 style="font-size:15px;font-weight:600;margin-bottom:14px;">🚀 Prioridade Alta</h3>
-          <div id="dash-alta"><p style="font-size:13px;color:var(--text3);">Nenhuma meta de alta prioridade</p></div>
+      <!-- CALENDÁRIO -->
+      <div class="screen" id="screen-calendario">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold">Calendário</h1>
+            <p class="text-zinc-500 text-sm mt-0.5">Visualize seus prazos e progresso</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn-secondary" onclick="mesAnterior()">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:inline;"><polyline points="15 18 9 12 15 6"/></svg>
+              Anterior
+            </button>
+            <button class="btn-secondary" onclick="proximoMes()">
+              Próximo
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:inline;"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
         </div>
-        <div class="card">
-          <h3 style="font-size:15px;font-weight:600;margin-bottom:14px;">⏰ Vencendo em breve</h3>
-          <div id="dash-prazo"><p style="font-size:13px;color:var(--text3);">Nenhuma meta com prazo próximo</p></div>
+
+        <div class="flex gap-1 mb-4">
+          <div class="tab-item active" onclick="setViewCal('mensal',this)">Mensal</div>
+          <div class="tab-item" onclick="setViewCal('semanal',this)">Semanal</div>
+        </div>
+
+        <div class="card p-5 mb-4">
+          <h3 class="font-semibold mb-4" id="cal-titulo"></h3>
+          <div class="grid grid-cols-7 gap-1 mb-2" id="cal-header"></div>
+          <div id="cal-grid"></div>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="text-sm font-semibold mb-4">Metas do mês</h3>
+          <div id="cal-lista"></div>
         </div>
       </div>
 
-      <!-- Progresso geral -->
-      <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-          <h3 style="font-size:15px;font-weight:600;">Progresso Geral por Categoria</h3>
+      <!-- CONQUISTAS -->
+      <div class="screen" id="screen-conquistas">
+        <div class="mb-6">
+          <h1 class="text-2xl font-bold">Conquistas</h1>
+          <p class="text-zinc-500 text-sm mt-0.5">Desbloqueie medalhas completando metas</p>
         </div>
-        <div id="dash-categorias"><p style="font-size:13px;color:var(--text3);">Adicione metas para ver o progresso por categoria.</p></div>
+        <div class="grid grid-cols-4 gap-3" id="badges-container"></div>
       </div>
+
+      <!-- PERFIL -->
+      <div class="screen" id="screen-perfil">
+        <div class="mb-6">
+          <h1 class="text-2xl font-bold">Perfil</h1>
+        </div>
+
+        <div class="grid grid-cols-2 gap-5">
+          <!-- Card do perfil -->
+          <div class="card p-6 flex flex-col items-center text-center">
+            <div class="avatar-ring mb-4" onclick="document.getElementById('foto-input').click()">
+              <svg id="perfil-avatar-svg" width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="#A1A1AA" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              <img id="perfil-avatar-img" src="" style="display:none;" class="w-full h-full object-cover"/>
+              <div class="avatar-overlay">
+                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </div>
+            </div>
+            <input type="file" id="foto-input" accept="image/*" style="display:none;" onchange="handleFotoUpload(event)"/>
+
+            <h2 class="text-xl font-bold" id="perfil-nome-exib">Usuário</h2>
+            <p class="text-zinc-400 text-sm mt-1 mb-4" id="perfil-bio-exib">—</p>
+
+            <div class="w-full text-left mb-1">
+              <div class="flex justify-between text-xs text-zinc-500 mb-1">
+                <span>Nível <span id="perfil-nivel" class="font-bold text-accent">1</span></span>
+                <span><span id="perfil-xp-atual">0</span> / 100 XP</span>
+              </div>
+              <div class="xp-track">
+                <div class="prog-fill bg-accent" id="perfil-xp-bar" style="width:0%"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 w-full mt-5">
+              <div class="bg-zinc-50 dark:bg-zinc-900 rounded-xl p-3">
+                <p class="text-xl font-bold" id="perfil-total">0</p>
+                <p class="text-xs text-zinc-400">Metas</p>
+              </div>
+              <div class="bg-zinc-50 dark:bg-zinc-900 rounded-xl p-3">
+                <p class="text-xl font-bold" id="perfil-conc">0</p>
+                <p class="text-xs text-zinc-400">Concluídas</p>
+              </div>
+              <div class="bg-zinc-50 dark:bg-zinc-900 rounded-xl p-3">
+                <p class="text-xl font-bold" id="perfil-streak2">0</p>
+                <p class="text-xs text-zinc-400">Streak</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editar perfil -->
+          <div class="card p-6">
+            <h3 class="text-sm font-semibold mb-4">Editar Perfil</h3>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-500 mb-1.5">Nome</label>
+                <input class="form-input" id="perf-nome" placeholder="Seu nome"/>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-500 mb-1.5">Bio</label>
+                <input class="form-input" id="perf-bio" placeholder="Uma frase motivacional..."/>
+              </div>
+            </div>
+            <button class="btn-primary w-full mt-5 text-center" onclick="salvarPerfil()">Salvar Perfil</button>
+
+            <div class="mt-5 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+              <p class="text-xs font-semibold text-zinc-400 mb-3">Atividade recente (30 dias)</p>
+              <div class="flex flex-wrap gap-1" id="streak-bar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
-
-    <!-- METAS -->
-    <div class="screen" id="screen-metas">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Minhas Metas</h1>
-          <p class="page-sub">Organize, acompanhe e conquiste seus objetivos</p>
-        </div>
-        <button class="btn btn-primary" onclick="abrirModal()">+ Nova Meta</button>
-      </div>
-
-      <div class="filter-bar">
-        <button class="filter-btn active" onclick="setFiltro('todas', this)">Todas</button>
-        <button class="filter-btn" onclick="setFiltro('em-andamento', this)">Em andamento</button>
-        <button class="filter-btn" onclick="setFiltro('concluida', this)">Concluídas</button>
-        <button class="filter-btn" onclick="setFiltro('alta', this)">🔴 Alta prioridade</button>
-        <button class="filter-btn" onclick="setFiltro('tech', this)">💻 Tecnologia</button>
-        <button class="filter-btn" onclick="setFiltro('financas', this)">💰 Finanças</button>
-        <button class="filter-btn" onclick="setFiltro('saude', this)">❤️ Saúde</button>
-        <button class="filter-btn" onclick="setFiltro('educacao', this)">📚 Educação</button>
-      </div>
-
-      <div class="metas-grid" id="metas-container">
-        <div class="empty" id="empty-metas">
-          <span class="empty-icon">🎯</span>
-          <div class="empty-title">Nenhuma meta ainda</div>
-          <p>Clique em "+ Nova Meta" para começar sua jornada!</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- CALENDÁRIO -->
-    <div class="screen" id="screen-calendario">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Calendário</h1>
-          <p class="page-sub">Visualize seus prazos e progresso</p>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-secondary btn-sm" onclick="mesAnterior()">← Anterior</button>
-          <button class="btn btn-secondary btn-sm" onclick="proximoMes()">Próximo →</button>
-        </div>
-      </div>
-
-      <div class="tabs">
-        <div class="tab active" onclick="setViewCal('mensal',this)">Mensal</div>
-        <div class="tab" onclick="setViewCal('semanal',this)">Semanal</div>
-      </div>
-
-      <div class="card" style="margin-bottom:20px;">
-        <h3 id="cal-titulo" style="font-size:16px;font-weight:600;margin-bottom:16px;"></h3>
-        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;" id="cal-header"></div>
-        <div id="cal-grid"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="font-size:15px;font-weight:600;margin-bottom:14px;">📋 Metas do mês</h3>
-        <div id="cal-lista"></div>
-      </div>
-    </div>
-
-    <!-- CONQUISTAS -->
-    <div class="screen" id="screen-conquistas">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Conquistas 🏆</h1>
-          <p class="page-sub">Desbloqueie medalhas completando metas</p>
-        </div>
-      </div>
-      <div class="badges-grid" id="badges-container"></div>
-    </div>
-
-    <!-- PERFIL -->
-    <div class="screen" id="screen-perfil">
-      <div class="page-header">
-        <h1 class="page-title">Perfil</h1>
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
-        <div class="card">
-          <div class="perfil-avatar" id="perfil-avatar">👤</div>
-          <h2 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;" id="perfil-nome-exib">Usuário</h2>
-          <p style="color:var(--text2);font-size:14px;margin-bottom:16px;" id="perfil-bio-exib">—</p>
-
-          <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--text2);margin-bottom:6px;">
-            <span>Nível <span id="perfil-nivel">1</span></span>
-            <span><span id="perfil-xp-atual">0</span> / <span id="perfil-xp-next">100</span> XP</span>
-          </div>
-          <div class="xp-bar"><div class="xp-fill" id="perfil-xp-bar" style="width:0%"></div></div>
-
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px;text-align:center;">
-            <div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;" id="perfil-total">0</div><div style="font-size:11px;color:var(--text3);">Metas</div></div>
-            <div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;" id="perfil-conc">0</div><div style="font-size:11px;color:var(--text3);">Concluídas</div></div>
-            <div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;" id="perfil-streak2">0</div><div style="font-size:11px;color:var(--text3);">Streak</div></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3 style="font-size:15px;font-weight:600;margin-bottom:16px;">✏️ Editar Perfil</h3>
-          <div class="form-group">
-            <label class="form-label">Nome</label>
-            <input class="form-control" id="perf-nome" placeholder="Seu nome"/>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Bio</label>
-            <input class="form-control" id="perf-bio" placeholder="Uma frase motivacional..."/>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Avatar (emoji)</label>
-            <input class="form-control" id="perf-avatar" placeholder="ex: 🚀" maxlength="2"/>
-          </div>
-          <button class="btn btn-primary" onclick="salvarPerfil()" style="width:100%;justify-content:center;">Salvar Perfil</button>
-
-          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
-            <h4 style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--text2);">Atividade recente (30 dias)</h4>
-            <div class="streak-bar" id="streak-bar"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
   </main>
 </div>
 
-<!-- MODAL NOVA/EDITAR META -->
+<!-- MODAL -->
 <div class="modal-overlay" id="modal-overlay" onclick="fecharModalOverlay(event)">
-  <div class="modal">
-    <h2 class="modal-title" id="modal-title">Nova Meta</h2>
-
-    <div class="form-group">
-      <label class="form-label">Título da Meta *</label>
-      <input class="form-control" id="meta-titulo" placeholder="Ex: Aprender Python, Ler 12 livros..."/>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Descrição</label>
-      <textarea class="form-control" id="meta-desc" rows="2" placeholder="Descreva sua meta em detalhes..."></textarea>
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">Categoria</label>
-        <select class="form-control" id="meta-cat">
-          <option value="tech">💻 Tecnologia</option>
-          <option value="saude">❤️ Saúde</option>
-          <option value="financas">💰 Finanças</option>
-          <option value="educacao">📚 Educação</option>
-          <option value="habitos">🌟 Hábitos</option>
-          <option value="pessoal">🌱 Pessoal</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Prioridade</label>
-        <select class="form-control" id="meta-prio">
-          <option value="alta">🔴 Alta</option>
-          <option value="media" selected>🟡 Média</option>
-          <option value="baixa">🔵 Baixa</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">Prazo</label>
-        <input class="form-control" type="date" id="meta-prazo"/>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Tipo de acompanhamento</label>
-        <select class="form-control" id="meta-tipo" onchange="toggleTipoMeta()">
-          <option value="progresso">Barra de progresso</option>
-          <option value="checklist">Checklist</option>
-        </select>
-      </div>
+  <div class="modal dark:bg-zinc-900">
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-lg font-bold" id="modal-title">Nova Meta</h2>
+      <button onclick="fecharModal()" class="w-8 h-8 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center text-zinc-400">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
 
-    <div id="grupo-progresso">
-      <div class="form-group">
-        <label class="form-label">Progresso atual (%)</label>
-        <input class="form-control" type="number" id="meta-prog" min="0" max="100" value="0" placeholder="0"/>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-zinc-500 mb-1.5">Título da Meta *</label>
+        <input class="form-input" id="meta-titulo" placeholder="Ex: Aprender Python, Ler 12 livros..."/>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-zinc-500 mb-1.5">Descrição</label>
+        <textarea class="form-input" id="meta-desc" rows="2" placeholder="Descreva sua meta em detalhes..."></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-500 mb-1.5">Categoria</label>
+          <select class="form-input" id="meta-cat">
+            <option value="tech">Tecnologia</option>
+            <option value="saude">Saúde</option>
+            <option value="financas">Finanças</option>
+            <option value="educacao">Educação</option>
+            <option value="habitos">Hábitos</option>
+            <option value="pessoal">Pessoal</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-500 mb-1.5">Prioridade</label>
+          <select class="form-input" id="meta-prio">
+            <option value="alta">Alta</option>
+            <option value="media" selected>Média</option>
+            <option value="baixa">Baixa</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-500 mb-1.5">Prazo</label>
+          <input class="form-input" type="date" id="meta-prazo"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-500 mb-1.5">Tipo</label>
+          <select class="form-input" id="meta-tipo" onchange="toggleTipoMeta()">
+            <option value="progresso">Barra de progresso</option>
+            <option value="checklist">Checklist</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="grupo-progresso">
+        <label class="block text-xs font-semibold text-zinc-500 mb-1.5">Progresso atual (%)</label>
+        <input class="form-input" type="number" id="meta-prog" min="0" max="100" value="0"/>
+      </div>
+
+      <div id="grupo-checklist" style="display:none;">
+        <label class="block text-xs font-semibold text-zinc-500 mb-1.5">Itens do checklist (um por linha)</label>
+        <textarea class="form-input" id="meta-check-itens" rows="3" placeholder="Estudar conceitos básicos&#10;Fazer um projeto prático&#10;Obter certificado"></textarea>
       </div>
     </div>
 
-    <div id="grupo-checklist" style="display:none;">
-      <div class="form-group">
-        <label class="form-label">Itens do checklist (um por linha)</label>
-        <textarea class="form-control" id="meta-check-itens" rows="3" placeholder="Estudar conceitos básicos&#10;Fazer um projeto prático&#10;Obter certificado"></textarea>
-      </div>
-    </div>
-
-    <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
-      <button class="btn btn-primary" onclick="salvarMeta()">Salvar Meta</button>
+    <div class="flex gap-3 mt-6">
+      <button class="btn-secondary flex-1" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-primary flex-1 text-center" onclick="salvarMeta()">Salvar Meta</button>
     </div>
   </div>
 </div>
 
 <!-- TOAST -->
 <div class="toast" id="toast">
-  <span id="toast-icon">✅</span>
-  <span id="toast-msg">Meta salva!</span>
+  <svg id="toast-svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#22C55E" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toast-msg">Salvo!</span>
 </div>
 
+<script src="script.js"></script>
 </body>
 </html>
-<script src="script.js"></script>
